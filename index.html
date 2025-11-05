@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<!-- UPDATED: Removed default class, will be set by script -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>𝕋𝕀𝕄ℝ𝔸</title>
+    
+    <!-- App-like experience on iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="𝕋𝕀𝕄ℝ𝔸">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn-tailwindcss.vercel.app/"></script>
+    <script>
+        // NEW: Add dark mode support to Tailwind CDN
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    
+    <!-- UPDATED: Theme loader script -->
+    <!-- This runs before the body to prevent FOUC (Flash of Unstyled Content) -->
+    <script>
+        (function() {
+            try {
+                const theme = localStorage.getItem('theme');
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    // Default to light mode if not 'dark' or if unset
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {
+                console.error("Error loading theme:", e);
+            }
+        })();
+    </script>
+    
+    <style>
+        /* Custom Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        /* UPDATED: Light theme base */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F3F4F6; /* light gray bg */
+            color: #1F2937; /* Default dark text */
+            /* Disable unwanted mobile tap behaviors */
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        
+        /* UPDATED: Dark theme base */
+        .dark body {
+            background-color: #000; /* Outer background */
+            color: #E5E7EB; /* Default light text */
+        }
+        
+        /* UPDATED: App container */
+        .app-container {
+            background-color: #FFFFFF; /* white */
+        }
+        .dark .app-container {
+            background-color: #111827; /* gray-900 */
+        }
+
+        /* Page transition */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            animation: pageFadeIn 0.3s ease-out forwards;
+        }
+        
+        /* UPDATED: Nav Button colors */
+        .nav-btn {
+            color: #6B7280; /* gray-500 */
+        }
+        .nav-btn.active {
+            color: #3B82F6; /* blue-500 */
+        }
+        .dark .nav-btn {
+            color: #9CA3AF; /* gray-400 */
+        }
+        .dark .nav-btn.active {
+            color: #60A5FA; /* blue-400 */
+        }
+        
+        /* Custom scrollbar */
+        main, #comments-list {
+            scrollbar-width: thin;
+            scrollbar-color: #D1D5DB #F9FAFB;
+        }
+        main::-webkit-scrollbar, #comments-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        main::-webkit-scrollbar-track, #comments-list::-webkit-scrollbar-track {
+            background: #F9FAFB;
+        }
+        main::-webkit-scrollbar-thumb, #comments-list::-webkit-scrollbar-thumb {
+            background-color: #D1D5DB;
+            border-radius: 20px;
+        }
+        
+        .dark main, .dark #comments-list {
+            scrollbar-color: #4B5563 #1F2937; /* gray-600 / gray-800 */
+        }
+        .dark main::-webkit-scrollbar-track, .dark #comments-list::-webkit-scrollbar-track {
+            background: #1F2937; /* gray-800 */
+        }
+        .dark main::-webkit-scrollbar-thumb, .dark #comments-list::-webkit-scrollbar-thumb {
+            background-color: #4B5563; /* gray-600 */
+        }
+        
+        /* Camera Modal Styling */
+        #camera-feed {
+            transform: scaleX(-1); /* Mirror mode */
+        }
+        
+        /* Fix for iOS input zoom */
+        input, textarea, button, select {
+            font-size: 16px;
+        }
+
+        /* UPDATED: Toggle switch */
+        #public-toggle, #theme-toggle {
+            background-color: #E5E7EB; /* gray-200 */
+        }
+        .dark #public-toggle, .dark #theme-toggle {
+            background-color: #374151; /* gray-700 */
+        }
+        #public-toggle[aria-checked="true"], #theme-toggle[aria-checked="true"] {
+            background-color: #3B82F6; /* blue-600 */
+        }
+        #public-toggle[aria-checked="true"] #toggle-thumb,
+        #theme-toggle[aria-checked="true"] #toggle-thumb {
+            transform: translateX(1.25rem); /* move 20px */
+        }
+
+        /* --- EXISTING ANIMATIONS --- */
+
+        /* Page Fade-in */
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card Fade-in */
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .memory-card {
+            opacity: 0; /* Hide initially */
+            animation: cardFadeIn 0.5s ease-out forwards;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* 3D-like hover effect for desktop */
+        @media (hover: hover) {
+            .memory-card:hover {
+                transform: scale(1.03) translateY(-5px);
+                box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+            }
+            .dark .memory-card:hover {
+                box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+            }
+        }
+
+        /* UPDATED: Modal Animations for Glassmorphism (Light/Dark) */
+        .modal-backdrop {
+            transition: opacity 0.2s ease-in-out;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .dark .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        
+        .modal-panel {
+            background-color: rgba(255, 255, 255, 0.8); /* white */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.5); /* gray-200 */
+            transition: all 0.2s ease-out;
+            transform: scale(0.95);
+            opacity: 0;
+        }
+        .dark .modal-panel {
+            background-color: rgba(31, 41, 55, 0.8); /* gray-800 */
+            border: 1px solid rgba(75, 85, 99, 0.5); /* gray-600 */
+        }
+        
+        /* NEW: Specific style for comments modal */
+        .modal-panel-comments {
+            height: 75vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-open .modal-backdrop {
+            opacity: 1;
+        }
+        .modal-open .modal-panel {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Button Tap Feedback */
+        button, .nav-btn, .action-btn {
+            transition: all 0.15s ease-out;
+        }
+        button:active, .nav-btn:active, .action-btn:active {
+            transform: scale(0.97);
+            opacity: 0.8;
+        }
+        
+        /* --- NEW ANIMATIONS --- */
+
+        /* 1. Animated Gradient Title */
+        @keyframes textGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animated-title {
+            background: linear-gradient(90deg, #3B82F6, #9333EA, #3B82F6);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textGradient 6s ease infinite;
+        }
+        .dark .animated-title {
+            background: linear-gradient(90deg, #60A5FA, #A78BFA, #60A5FA);
+            background-size: 200% 200%;
+        }
+        
+        /* 2. Call to Action Pulse */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.3); }
+            50% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(96, 165, 250, 0); }
+        }
+        .cta-pulse {
+            animation: pulse 2.5s infinite ease-in-out;
+        }
+
+        /* 3. Active Nav Icon Bounce */
+        @keyframes navBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .nav-btn.active svg {
+            animation: navBounce 0.3s ease-out;
+        }
+
+        /* 4. Native Camera Modal Transition */
+        #camera-modal {
+            visibility: hidden; /* Hide */
+            transform: translateY(100%);
+            transition: transform 0.3s ease-out, visibility 0.3s;
+        }
+        #camera-modal.camera-open {
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        /* 5. Subtle Prompt Pulse */
+        @keyframes subtlePulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        #daily-prompt {
+            animation: subtlePulse 4s infinite ease-in-out;
+        }
+        
+        /* 6. NEW: Shimmering border for Rewind */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* --- END NEW ANIMATIONS --- */
+        
+        /* UPDATED: Emotion/pin buttons (Light/Dark) */
+        .emotion-btn {
+            background-color: #F3F4F6; /* gray-100 */
+            color: #374151; /* gray-700 */
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .emotion-btn:hover {
+            background-color: #E5E7EB; /* gray-200 */
+        }
+        .dark .emotion-btn {
+            background-color: #374151; /* gray-700 */
+            color: #E5E7EB; /* gray-200 */
+        }
+        .dark .emotion-btn:hover {
+            background-color: #4B5563; /* gray-600 */
+        }
+
+        /* UPDATED: Glassmorphism Nav Bar (Light/Dark) */
+        nav {
+            background-color: rgba(255, 255, 255, 0.7); /* white */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(229, 231, 235, 0.5); /* gray-200 */
+        }
+        .dark nav {
+            background-color: rgba(17, 24, 39, 0.7); /* gray-900 */
+            border-top: 1px solid rgba(55, 65, 81, 0.5); /* gray-700 */
+        }
+        
+        /* NEW: Rewind Prompt Design */
+        .rewind-prompt-design {
+            position: relative;
+            padding: 1.5rem; /* p-6 */
+            text-align: center;
+            border-radius: 0.5rem; /* rounded-lg */
+            background-color: #FFFFFF; /* bg-white */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow */
+            overflow: hidden; /* To contain the pseudo-element */
+        }
+        .dark .rewind-prompt-design {
+            background-color: #1F2937; /* dark:bg-gray-800 */
+        }
+
+        /* Shimmering border */
+        .rewind-prompt-design::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px;
+            right: -2px; bottom: -2px;
+            background: linear-gradient(90deg, transparent, #3B82F6, #9333EA, transparent);
+            background-size: 200% 100%;
+            z-index: 0;
+            animation: shimmer 4s linear infinite;
+            filter: blur(5px);
+        }
+        .dark .rewind-prompt-design::before {
+            background: linear-gradient(90deg, transparent, #60A5FA, #A78BFA, transparent);
+        }
+
+        /* NEW: Styling for improved like/comment buttons */
+        .action-btn {
+            transition: all 0.2s ease;
+            padding: 0.25rem; /* p-1 */
+            border-radius: 0.5rem; /* rounded-lg */
+        }
+        .action-btn:hover {
+            background-color: #F3F4F6; /* gray-100 */
+        }
+        .dark .action-btn:hover {
+            background-color: #374151; /* gray-700 */
+        }
+        .like-btn.liked svg {
+            fill: #EF4444; /* red-500 */
+            color: #EF4444; /* red-500 */
+        }
+
+        /* NEW: Styling for empty state prompt cards */
+        .prompt-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB; /* gray-200 */
+            border-radius: 0.75rem; /* rounded-xl */
+            padding: 1.5rem; /* p-6 */
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); /* shadow-lg */
+        }
+        .prompt-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); /* shadow-xl */
+        }
+        .dark .prompt-card {
+            background-color: #1F2937; /* gray-800 */
+            border-color: #374151; /* gray-700 */
+        }
+
+        /* NEW: Hide empty state cards by default to prevent flash */
+        #no-rewind, #no-vault, #no-feed {
+            display: none;
+        }
+
+        /* NEW: Subtle border on memory cards for depth */
+        .memory-card {
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .dark .memory-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<!-- UPDATED: body class -->
+<body class="flex flex-col h-screen">
+    <!-- UPDATED: App Container class -->
+    <div class="app-container max-w-md w-full mx-auto h-full flex flex-col shadow-lg overflow-hidden">
+        
+        <!-- UPDATED: Header class -->
+        <header class="p-4 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10 bg-white dark:bg-gray-900">
+            <h1 class="text-2xl font-bold animated-title">𝕋𝕀𝕄ℝ𝔸</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400">A home for your moments.</p>
+            <!-- UPDATED: Added flex container for user info and streak -->
+            <div class="flex items-center gap-4 mt-1">
+                <!-- NEW: Container for profile pic and name -->
+                <div class="flex items-center gap-2">
+                     <!-- HIDDEN: Profile pic is disabled for now -->
+                     <img id="header-profile-pic" class="w-6 h-6 rounded-full hidden bg-gray-200 dark:bg-gray-700 object-cover">
+                     <p id="user-info" class="text-xs text-blue-500 dark:text-blue-400 font-medium"></p>
+                </div>
+                <!-- NEW: Streak Display -->
+                <p id="streak-display" class="hidden text-xs text-gray-500 dark:text-gray-400 font-medium items-center gap-1">
+                    🕊️💌 <span id="streak-count">0</span>
+                </p>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto p-4 space-y-4">
+            
+            <!-- Page: Today's Rewind -->
+            <div id="page-rewind" class="page space-y-4">
+                <!-- NEW: Premium Rewind Page Header -->
+                <div class="text-center pt-4">
+                    
+                    <!-- UPDATED: Removed animated-title, made it static text -->
+                    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-200">𝕋𝕀𝕄ℝ𝔸</h1>
+                    <!-- UPDATED: Changed tagline as requested -->
+                    <p class="text-md text-gray-500 dark:text-gray-400">ᴡʀɪᴛᴇ ᴡʜᴀᴛ ʏᴏᴜ ꜰᴇᴇʟ. ʀᴇʟɪᴠᴇ ᴡʜᴀᴛ ʏᴏᴜ ʟɪᴠᴇᴅ.</p>
+                    <!-- REMOVED: Redundant tagline -->
+                </div>
+                
+                <!-- NEW: Text Writing Option Button -->
+                <button id="rewind-add-memory-btn" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-4 rounded-lg font-medium shadow-lg hover:from-blue-600 hover:to-purple-700 transition-all flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z"></path></svg>
+                    <span>Write Today's Memory</span>
+                </button>
+
+                <!-- <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Today's Rewind</h2> --> <!-- REMOVED this, replaced by premium header -->
+
+                <!-- UPDATED: Redesigned Rewind prompt -->
+                <div id="rewind-prompt" class="hidden rewind-prompt-design">
+                    <div class="z-10 relative">
+                        <svg class="w-12 h-12 text-blue-500 dark:text-blue-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p class="text-gray-700 dark:text-gray-300 italic text-lg mt-4">"On this day, a year ago — you felt this moment deeply."</p>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mt-2">Do you feel the same now, or does it hit differently today?</p>
+                    </div>
+                </div>
+                <div id="rewind-content" class="space-y-4">
+                    <!-- Memories will be injected here -->
+                    <!-- UPDATED: Replaced <p> with a premium prompt card -->
+                    <div id="no-rewind" class="prompt-card">
+                        <svg class="w-12 h-12 text-blue-500 dark:text-blue-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mt-4">No memories from this day... yet.</h3>
+                        <p class="text-gray-500 dark:text-gray-400 mt-2">Tap here to add a new memory and start your journey.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: Add Memory -->
+            <div id="page-add" class="page space-y-4">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Add a Memory</h2>
+                <!-- UPDATED: Form section class -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <!-- NEW: Premium Tagline -->
+                    <p class="text-lg font-medium text-gray-800 dark:text-gray-200 text-center mb-2">Write what you feel.</p>
+                    <!-- UPDATED: Centered daily prompt -->
+                    <p id="daily-prompt" class="text-gray-700 dark:text-gray-300 italic text-center mb-4">"What's on your mind today?"</p>
+                    <textarea id="memory-text" class="w-full h-32 p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-400" placeholder="Describe the feeling, not just the event..."></textarea>
+                    
+                    <!-- UNLOCKED: Add Photo button -->
+                    <button id="open-camera-btn" class="w-full mt-2 bg-gray-800 dark:bg-gray-700 text-white dark:text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-900 dark:hover:bg-gray-600 transition-colors flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.87 4h2.26a2 2 0 011.664.89l.812 1.22A2 2 0 0017.07 7H18a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        Add Photo
+                    </button>
+                    
+                    <!-- UNLOCKED: Video Upload Button -->
+                    <button id="open-video-upload-btn" class="w-full mt-2 bg-purple-600 dark:bg-purple-700 text-white py-2 px-4 rounded-lg font-medium hover:bg-purple-700 dark:hover:bg-purple-600 transition-colors flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 18h12a2 2 0 002-2V8a2 2 0 00-2-2H4a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        Upload Video (Max 10MB)
+                    </button>
+                    <input type="file" id="video-upload-input" class="hidden" accept="video/*">
+                    
+                    <!-- UNLOCKED: Screenshot Upload Button -->
+                    <button id="open-screenshot-upload-btn" class="w-full mt-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white py-2 px-4 rounded-lg font-medium hover:from-green-600 hover:to-emerald-700 transition-colors flex items-center justify-center">
+                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l-1.586-1.586a2 2 0 00-2.828 0L6 14m6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        Upload Screenshot
+                    </button>
+                    <input type="file" id="image-upload-input" class="hidden" accept="image/*">
+                    
+                    <!-- Previews are hidden as media is locked -->
+                    <img id="photo-preview" class="hidden w-full h-auto mt-2 rounded-lg border border-gray-200 dark:border-gray-700" src="" alt="Photo preview">
+                    <video id="video-preview" class="hidden w-full h-auto mt-2 rounded-lg border border-gray-200 dark:border-gray-700" controls playsinline></video>
+                    <canvas id="photo-canvas" class="hidden"></canvas>
+                    
+                    <!-- UPDATED: Gradient button -->
+                    <button id="save-memory-btn" class="w-full mt-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all cta-pulse">Save to Vault</button>
+                </div>
+            </div>
+
+            <!-- Page: My Vault -->
+            <div id="page-vault" class="page space-y-4">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">My Vault</h2>
+                <div id="vault-content" class="space-y-4">
+                    <!-- Memories will be injected here -->
+                    <!-- UPDATED: Replaced <p> with a premium prompt card -->
+                    <div id="no-vault" class="prompt-card">
+                        <svg class="w-12 h-12 text-blue-500 dark:text-blue-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mt-4">Your vault is empty</h3>
+                        <p class="text-gray-500 dark:text-gray-400 mt-2">Tap here to save your first memory.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: Public Feed -->
+            <div id="page-feed" class="page space-y-4">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Public Feed</h2>
+                <div id="feed-content" class="space-y-4">
+                    <!-- Public memories will be injected here -->
+                    <!-- UPDATED: Replaced <p> with a premium prompt card -->
+                    <div id="no-feed" class="prompt-card">
+                        <svg class="w-12 h-12 text-blue-500 dark:text-blue-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h8a2 2 0 002-2v-1a2 2 0 012-2h1.945M3.055 11A9 9 0 0012 5.054M3.055 11A9 9 0 0112 16.946m0-11.892A9 9 0 0120.945 11M12 16.946A9 9 0 003.055 11"></path></svg>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mt-4">The Public Feed is quiet...</h3>
+                        <p class="text-gray-500 dark:text-gray-400 mt-2">Be the first to share a memory! Tap here to add one.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page: Profile (WAS Settings) -->
+            <div id="page-profile" class="page space-y-4">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Profile Settings</h2>
+                
+                <!-- UNLOCKED: Profile Picture Section -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-4">
+                    <img id="profile-pic-preview" class="w-24 h-24 rounded-full mx-auto bg-gray-200 dark:bg-gray-700 object-cover" src="https://placehold.co/96x96/E0E7FF/3730A3?text=Profile" alt="Profile Preview">
+                    <input type="file" id="profile-pic-input" class="hidden" accept="image/*">
+                    <button id="open-profile-pic-upload-btn" class="w-full sm:w-auto mx-auto block bg-gray-600 dark:bg-gray-700 text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-700 dark:hover:bg-gray-600 transition-colors">
+                        Upload Picture
+                    </button>
+                    <button id="save-profile-pic-btn" class="w-full sm:w-auto mx-auto hidden bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all">
+                        Save Picture
+                    </button>
+                </div>
+
+                <!-- UPDATED: Card class -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 space-y-4">
+                    
+                    <!-- NEW: Theme Toggle -->
+                    <div class="flex items-center justify-between">
+                        <label for="theme-toggle" class="font-medium text-gray-700 dark:text-gray-300">Theme</label>
+                        <button role="switch" aria-checked="false" id="theme-toggle" class="relative inline-flex items-center h-6 rounded-full w-11 transition-colors">
+                            <span class="sr-only">Toggle theme</span>
+                            <span id="toggle-thumb" class="inline-block w-4 h-4 transform bg-white rounded-full transition-transform"></span>
+                        </button>
+                    </div>
+
+                    <!-- Display Name -->
+                    <!-- UPDATED: English Text -->
+                    <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <label for="user-name-input" class="block font-medium text-gray-700 dark:text-gray-300">Display Name</label>
+                        <input type="text" id="user-name-input" class="w-full mt-1 p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-400" placeholder="Your public name...">
+                        <button id="save-name-btn" class="w-full mt-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all">Save Name</button>
+                    </div>
+
+                    <!-- NEW: Bio Section -->
+                    <!-- UPDATED: English Text -->
+                    <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <label for="user-bio-input" class="block font-medium text-gray-700 dark:text-gray-300">Your Bio</label>
+                        <textarea id="user-bio-input" class="w-full h-24 mt-1 p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-400" placeholder="A little about you... (max 150 characters)" maxlength="150"></textarea>
+                        <button id="save-bio-btn" class="w-full mt-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all">Save Bio</button>
+                    </div>
+
+                    <!-- Public/Private Toggle -->
+                    <div class="text-center text-gray-500 dark:text-gray-400 italic mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <p>"Does this feel like a memory meant just for you, or something you’d love others to see too?"</p>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <label for="public-toggle" class="font-medium text-gray-700 dark:text-gray-300">Public Account</label>
+                        <button role="switch" aria-checked="false" id="public-toggle" class="relative inline-flex items-center h-6 rounded-full w-11 transition-colors">
+                            <span class="sr-only">Toggle public account</span>
+                            <span id="toggle-thumb" class="inline-block w-4 h-4 transform bg-white rounded-full transition-transform"></span>
+                        </button>
+                    </div>
+                    <!-- UPDATED: English Text -->
+                    <p class="text-xs text-gray-500 dark:text-gray-500">If your account is Public, new memories will be shared on the Public Feed.</p>
+                </div>
+                
+                <!-- UPDATED: Card class & English Text -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h3 class="font-medium text-gray-700 dark:text-gray-300">Your User ID</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-500 mb-2">This is your unique ID. Keep it safe.</p>
+                    <p id="user-id-display" class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 p-2 rounded select-all"></p>
+                </div>
+            </div>
+
+            <!-- Page: About the Creator -->
+            <div id="page-about" class="page space-y-6">
+                <h2 class="text-xl font-semibold text-center animated-title">About 𝕋𝕀𝕄ℝ𝔸</h2>
+                
+                <div class="text-center">
+                    <p class="text-lg font-medium text-gray-900 dark:text-gray-100">Made With ❤️ by Mohd Owais Siddiqui</p>
+                    <p class="text-gray-700 dark:text-gray-300">The Mind Behind @𝕋𝕀𝕄ℝ𝔸</p>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm">📍 From: India</p>
+                </div>
+                
+                <!-- UPDATED: Card class -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Purpose</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mt-1 italic">
+                        I created 𝕋𝕀𝕄ℝ𝔸 to preserve the moments that time tries to fade — a digital sanctuary for your emotions, memories, and stories. Every photograph, every feeling, every fragment of your journey deserves to be remembered, not forgotten. That’s the essence of 𝕋𝕀𝕄ℝ𝔸 — where time meets timelessness.
+                    </p>
+                </div>
+
+                <!-- UPDATED: Card class -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Vision</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mt-1 italic">
+                        To merge human emotion with intelligent design — crafting a space where your memories don’t just stay saved, they continue to breathe, evolve, and live forever in digital form.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white text-center">📩 Contact Me</h3>
+                    <div class="text-center space-y-1 mt-2">
+                        <p class="text-blue-600 dark:text-blue-400">📧 Email: owaisofficial27@gmail.com</p>
+                        <p class="text-blue-600 dark:text-blue-400">📸 Instagram: @codex_owais</p>
+                    </div>
+                </div>
+
+                <!-- UPDATED: Card class -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h3 class="font-semibold text-gray-900 dark:text-white text-center">User Feedback & Ideas</h3>
+                    <p class="text-gray-700 dark:text-gray-300 text-sm text-center mt-2">
+                        Got a suggestion, found a bug, or want to share an idea for 𝕋𝕀𝕄ℝ𝔸?
+                    </p>
+                    <p class="text-gray-700 dark:text-gray-300 text-sm text-center mt-2">
+                        I love to hear from you. Every report and idea helps shape 𝕋𝕀𝕄ℝ𝔸 into something more beautiful.
+                    </p>
+                    <p class="text-gray-700 dark:text-gray-300 text-sm text-center mt-2">
+                        When you submit feedback, it’s directly sent to my inbox — so I personally read every message.
+                    </p>
+                    <div class="text-center space-y-1 mt-3">
+                         <p class="text-blue-600 dark:text-blue-400">📩 Email: owaisofficial27@gmail.com</p>
+                         <p class="text-blue-600 dark:text-blue-400">or you can also text me on insta - @codex_owais</p>
+                    </div>
+                    <!-- UPDATED: Green gradient button -->
+                    <a id="send-feedback-btn" href="mailto:owaisofficial27@gmail.com?subject=𝕋𝕀𝕄ℝ𝔸 App Feedback" class="block w-full text-center mt-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white py-2 px-4 rounded-lg font-medium hover:from-green-600 hover:to-emerald-700 transition-all">
+                        Send Feedback
+                    </a>
+                </div>
+                
+                <p class="text-center text-sm text-gray-500 dark:text-gray-500 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    Thanks for being part of this journey — each user makes 𝕋𝕀𝕄ℝ𝔸’s story bigger than mine....
+                </p>
+                
+                <!-- NEW: COPYRIGHT -->
+                <p class="text-center text-xs text-gray-400 dark:text-gray-600 pb-4">
+                    © 2025 Mohd Owais Siddiqui
+                </p>
+            </div>
+
+        </main>
+
+        <!-- UPDATED: Glassmorphism Navigation Bar -->
+        <nav class="grid grid-cols-6 gap-1 p-2 sticky bottom-0">
+            <button class="nav-btn p-2 rounded-lg flex flex-col items-center" data-page="rewind">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.066 11.566A11.985 11.985 0 0012 11c-1.93 0-3.73.53-5.278 1.45l.001-.001C4.304 13.57 3 15.67 3 18m18 0c0-2.33-1.304-4.43-3.723-5.55l.001.001C15.73 11.53 13.93 11 12 11c-.023 0-.045 0-.066.001m0 0v-1.143c0-2.5 2-4.5 4.5-4.5h.001c2.485 0 4.499 2.015 4.499 4.5v1.143m-9 0V9.857c0-2.5 2.015-4.5 4.5-4.5h.001c2.485 0 4.5 2.015 4.5 4.5v1.143M12 11c-2.485 0-4.5 2.015-4.5 4.5v.001"></path></svg>
+                <span class="text-xs mt-1">Rewind</span>
+            </button>
+            <button class="nav-btn p-2 rounded-lg flex flex-col items-center" data-page="add">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-xs mt-1">Add</span>
+            </button>
+            <button class="nav-btn p-2 rounded-lg flex flex-col items-center" data-page="vault">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                <span class="text-xs mt-1">My Vault</span>
+            </button>
+            <button class="nav-btn p-2 rounded-lg flex flex-col items-center" data-page="feed">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2h8a2 2 0 002-2v-1a2 2 0 012-2h1.945M3.055 11A9 9 0 0012 5.054M3.055 11A9 9 0 0112 16.946m0-11.892A9 9 0 0120.945 11M12 16.946A9 9 0 003.055 11"></path></svg>
+                <span class="text-xs mt-1">Public</span>
+            </button>
+            <!-- UPDATED: "Settings" is now "Profile" -->
+            <button class="nav-btn p-2 rounded-lg flex flex-col items-center" data-page="profile">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                <span class="text-xs mt-1">Profile</span>
+            </button>
+            <button class="nav-btn p-2 rounded-lg flex flex-col items-center" data-page="about">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-xs mt-1">About</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- UPDATED: Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-gray-100 dark:bg-gray-900 bg-opacity-75 dark:bg-opacity-75 flex items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 dark:border-blue-400"></div>
+    </div>
+
+    <!-- Camera Modal (Hidden, but kept in DOM just in case) -->
+    <div id="camera-modal" class="hidden fixed inset-0 bg-black z-30 flex flex-col">
+        <video id="camera-feed" class="w-full h-full object-cover" autoplay playsinline></video>
+        <button id="take-picture-btn" class="absolute bottom-16 left-1/2 -translate-x-1/2 w-16 h-16 bg-white rounded-full border-4 border-gray-300 focus:outline-none"></button>
+        <button id="close-camera-btn" class="absolute top-4 right-4 text-white">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+    </div>
+
+    <!-- UPDATED: Glassmorphism Modals -->
+    <!-- Emotion Tagging Modal -->
+    <div id="emotion-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4">
+        <div class="modal-backdrop fixed inset-0 opacity-0"></div>
+        <div class="modal-panel rounded-lg p-6 space-y-4 w-full max-w-sm relative z-10">
+            <h3 class="text-lg font-medium text-center text-gray-900 dark:text-white">That sounds wonderful. How did this moment feel?</h3>
+            <div class="grid grid-cols-3 gap-2">
+                <button class="emotion-btn" data-emotion="Happy">😊 Happy</button>
+                <button class="emotion-btn" data-emotion="Peaceful">😌 Peaceful</button>
+                <button class="emotion-btn" data-emotion="Excited">🤩 Excited</button>
+                <button class="emotion-btn" data-emotion="Grateful">🙏 Grateful</button>
+                <button class="emotion-btn" data-emotion="Sad">😢 Sad</button>
+                <button class="emotion-btn" data-emotion="Nostalgic">🕰️ Nostalgic</button>
+            </div>
+            <button id="skip-tag-btn" class="w-full text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">Skip</button>
+        </div>
+    </div>
+    
+    <!-- Pin Memory Modal -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4">
+        <div class="modal-backdrop fixed inset-0 opacity-0"></div>
+        <div class="modal-panel rounded-lg p-6 space-y-4 w-full max-w-sm relative z-10">
+            <h3 class="text-lg font-medium text-center text-gray-900 dark:text-white">What makes this memory a keeper?</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 text-center">Is it the feeling, the person, or just the way it made time stop?</p>
+            <textarea id="pin-reason" class="w-full h-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400" placeholder="(This is just for you)"></textarea>
+            <div class="flex gap-2">
+                <button id="cancel-pin-btn" class="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-100 py-2 px-4 rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-500">Cancel</button>
+                <button id="save-pin-btn" class="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 px-4 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700">Pin Memory</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4">
+        <div class="modal-backdrop fixed inset-0 opacity-0"></div>
+        <div class="modal-panel rounded-lg p-6 space-y-4 w-full max-w-sm relative z-10">
+            <h3 class="text-lg font-medium text-center text-gray-900 dark:text-white">Are you sure?</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 text-center">This memory will be permanently deleted from your vault and the public feed.</p>
+            <div class="flex gap-2">
+                <button id="cancel-delete-btn" class="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-100 py-2 px-4 rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-500">Cancel</button>
+                <button id="confirm-delete-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-red-700">Delete</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- NEW: Comments Modal -->
+    <div id="comments-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4">
+        <div class="modal-backdrop fixed inset-0 opacity-0"></div>
+        <div class="modal-panel modal-panel-comments rounded-lg p-0 w-full max-w-sm relative z-10">
+            <!-- Header -->
+            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Comments</h3>
+                <button id="close-comments-btn" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Comments List -->
+            <div id="comments-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <!-- Comments will be injected here -->
+                <p id="no-comments" class="text-gray-500 dark:text-gray-400 text-center">No comments yet.</p>
+            </div>
+            
+            <!-- Post Comment Form -->
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                <div class="flex gap-2">
+                    <input type="text" id="comment-input" class="flex-1 p-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400" placeholder="Add a comment...">
+                    <button id="post-comment-btn" class="bg-blue-500 text-white p-2 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="message-modal" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-gray-900 dark:bg-gray-800 text-white text-sm py-2 px-4 rounded-lg shadow-lg z-50 border border-transparent dark:border-gray-700">
+        <span id="message-text"></span>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // UPDATED: Import arrayUnion and arrayRemove
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, collectionGroup, writeBatch, serverTimestamp, setLogLevel, arrayUnion, arrayRemove, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        // LOCKED: Storage is not used in this version, but we keep the import for future use
+        import { getStorage, ref, uploadString, getDownloadURL, deleteObject, uploadBytes } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        // --- App Config ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-timra-app';
+        
+        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        // !! URGENT - PASTE YOUR FIREBASE CONFIG HERE TO GO LIVE              !!
+        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        //
+        // Aapko yeh error aa raha hai "Firebase configuration is missing" kyunki 
+        // __firebase_config variable sirf Canvas ke "Preview" mein kaam karta hai.
+        // 
+        // Live website ke liye, aapko apna config object seedha yahan paste karna hoga.
+        //
+        // 1. Apne Firebase Console (https://console.firebase.google.com/) par jaayein.
+        // 2. Apna project (default-timra-app) select karein.
+        // 3. Project Settings (Gear icon ⚙️) par click karein.
+        // 4. Niche "Your apps" tak scroll karein aur apni web app (</>) par click karein.
+        // 5. Wahan se 'firebaseConfig' object (neeche jaisa dikhta hai) copy karein.
+        // 6. Usko iss `const firebaseConfig = { ... };` ki jagah paste kar dein.
+        //
+        // UPDATED: Config object has been pasted from user input.
+        const firebaseConfig = {
+          apiKey: "AIzaSyCcuSUBD_wsLY1G3FxQKjgEpAjpE0p2Euo",
+          authDomain: "timra-de02e.firebaseapp.com",
+          projectId: "timra-de02e",
+          // FIXED: Yeh ".appspot.com" hona chahiye, na ki ".firebasestorage.app"
+          storageBucket: "timra-de02e.appspot.com",
+          messagingSenderId: "490475349787",
+          appId: "1:490475349787:web:6adf08d2fdb7daf00b55be",
+          measurementId: "G-8V34QDLVD5"
+        };
+        // !! YAHAN TAK PASTE KAREIN !!
+        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+        // --- Global State ---
+        let db, auth, storage;
+        let userId = null;
+        let isPublic = false;
+        let userName = null;
+        let userBio = null; 
+        let profilePicUrl = null; 
+        let profilePicPath = null; 
+        // let capturedProfilePicFile = null; // LOCKED: Not used
+        let currentStreak = 0; 
+        let lastStreakDate = null; // NEW: Added global for streak date
+        let currentMemoryIdToTag = null;
+        let currentMemoryIdToPin = null;
+        let memoryIdToDelete = null;
+        let publicMemoryIdToDelete = null; 
+        // let cameraStream = null; // LOCKED: Not used
+        // let capturedImageData = null; // LOCKED: Not used
+        // let capturedVideoData = null; // LOCKED: Not used
+        // let capturedImageDataFile = null; // LOCKED: Not used
+        let currentMemoryIdToComment = null; 
+        let unsubComments = null; 
+        
+        // Unsubscribe functions
+        let unsubVault = null;
+        let unsubFeed = null;
+        let unsubRewind = null;
+        let unsubSettings = null;
+
+        const dailyPrompts = [
+            "Hey, before the day ends — what made you smile today? Maybe a random act of kindness, a laugh with a friend, or a small victory that felt special?",
+            "What's one small, beautiful thing you noticed today that you might normally overlook?",
+            "If you hadto describe today in one feeling, what would it be and why?",
+            "What's a moment from today you'd like to rewind and live again?",
+            "What sound, smell, or taste defined your day today?",
+        ];
+
+        // --- App Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // UPDATED: Check if config is placeholder
+            if (!firebaseConfig || firebaseConfig.apiKey === "AIzaSy...YOUR_API_KEY") {
+                showMessage("Firebase configuration is missing or invalid.", "error");
+                document.getElementById('loading-overlay').style.display = 'none';
+                return;
+            }
+            
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                storage = getStorage(app); // We initialize it, but won't use it
+                setLogLevel('Debug'); // Enable Firestore logging
+                
+                // Enable offline persistence
+                setPersistence(auth, browserLocalPersistence)
+                    .then(() => {
+                        console.log("Auth persistence enabled");
+                        initializeAuthWatcher();
+                    })
+                    .catch((error) => {
+                        console.error("Failed to enable auth persistence:", error);
+                        initializeAuthWatcher(); // Continue even if it fails
+                    });
+
+            } catch (e) {
+                console.error("Error initializing Firebase:", e);
+                showMessage("Could not initialize app. Please refresh.", "error");
+            }
+            
+            updateThemeToggleUI();
+        });
+
+        function initializeAuthWatcher() {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    console.log("User is signed in:", user.uid);
+                    userId = user.uid;
+                    await onUserAuthenticated();
+                } else {
+                    console.log("User is signed out, attempting to sign in...");
+                    signIn();
+                }
+            });
+        }
+        
+        async function signIn() {
+            try {
+                // DEPLOYMENT FIX:
+                // __initial_auth_token sirf Canvas ke preview ke liye tha.
+                // Ab jab app live hai (aur aapka personal config use kar raha hai), 
+                // humesha anonymous sign-in use karna hai.
+                console.log("Signing in anonymously...");
+                await signInAnonymously(auth);
+            } catch (error) {
+                console.error("Authentication Error:", error);
+                // NEW: Added error.code to the message for better debugging
+                showMessage("Could not sign in. Error: " + error.code, "error");
+                document.getElementById('loading-overlay').style.display = 'none';
+            }
+        }
+
+        async function onUserAuthenticated() {
+            document.getElementById('user-id-display').textContent = userId;
+            document.getElementById('user-info').textContent = `User: ${userId.substring(0, 8)}...`;
+            
+            // Set up UI
+            setupNavigation();
+            setupEventListeners();
+            
+            // Load data
+            attachAllListeners(); // This will trigger the settings listener
+            
+            // Set daily prompt
+            const promptIndex = new Date().getDate() % dailyPrompts.length;
+            document.getElementById('daily-prompt').textContent = dailyPrompts[promptIndex];
+            
+            showPage('rewind'); // Default page
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+
+        // --- Navigation ---
+        function setupNavigation() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pageId = btn.dataset.page;
+                    showPage(pageId);
+                });
+            });
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.nav-btn[data-page="${pageId}"]`).classList.add('active');
+        }
+
+        // --- Event Listeners ---
+        function setupEventListeners() {
+            // Add Memory Page
+            // NEW: Show "Coming Soon" message
+            document.getElementById('open-camera-btn').addEventListener('click', () => showMessage("Feature coming soon!", "success"));
+            document.getElementById('save-memory-btn').addEventListener('click', saveMemory);
+            
+            // NEW: Show "Coming Soon" message
+            document.getElementById('open-video-upload-btn').addEventListener('click', () => showMessage("Feature coming soon!", "success"));
+            // document.getElementById('video-upload-input').addEventListener('change', handleVideoUpload);
+            
+            // NEW: Show "Coming Soon" message
+            document.getElementById('open-screenshot-upload-btn').addEventListener('click', () => showMessage("Feature coming soon!", "success"));
+            // document.getElementById('image-upload-input').addEventListener('change', handleImageUpload);
+
+            // LOCKED: Camera Modal
+            // document.getElementById('close-camera-btn').addEventListener('click', closeCamera);
+            // document.getElementById('take-picture-btn').addEventListener('click', takePicture);
+
+            // Emotion Modal
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.addEventListener('click', () => tagMemory(btn.dataset.emotion));
+            });
+            document.getElementById('skip-tag-btn').addEventListener('click', skipTag);
+            
+            // Pin Modal
+            document.getElementById('save-pin-btn').addEventListener('click', savePin);
+            document.getElementById('cancel-pin-btn').addEventListener('click', cancelPin);
+            
+            // Delete Modal
+            document.getElementById('confirm-delete-btn').addEventListener('click', confirmDelete);
+            document.getElementById('cancel-delete-btn').addEventListener('click', cancelDelete);
+            
+            // Comments Modal
+            document.getElementById('close-comments-btn').addEventListener('click', hideCommentsModal);
+            document.getElementById('post-comment-btn').addEventListener('click', postComment);
+
+            // Profile Page
+            document.getElementById('public-toggle').addEventListener('click', () => {
+                const newState = document.getElementById('public-toggle').getAttribute('aria-checked') === 'false';
+                saveUserSetting(newState);
+            });
+            document.getElementById('save-name-btn').addEventListener('click', saveUserName);
+            document.getElementById('save-bio-btn').addEventListener('click', saveUserBio);
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            
+            // NEW: Show "Coming Soon" message
+            document.getElementById('open-profile-pic-upload-btn').addEventListener('click', () => showMessage("Feature coming soon!", "success"));
+            // document.getElementById('profile-pic-input').addEventListener('change', handleProfilePicUpload);
+            // document.getElementById('save-profile-pic-btn').addEventListener('click', saveProfilePic);
+
+            // NEW: Listener for the new button on the Rewind page
+            document.getElementById('rewind-add-memory-btn').addEventListener('click', () => showPage('add'));
+
+            // NEW: Listeners for empty state "Add" cards
+            document.getElementById('no-rewind').addEventListener('click', () => showPage('add'));
+            document.getElementById('no-vault').addEventListener('click', () => showPage('add'));
+            document.getElementById('no-feed').addEventListener('click', () => showPage('add'));
+        }
+
+        // --- Data Listeners (Firestore) ---
+        function detachAllListeners() {
+            if (unsubVault) unsubVault();
+            if (unsubFeed) unsubFeed();
+            if (unsubRewind) unsubRewind();
+            if (unsubSettings) unsubSettings();
+            if (unsubComments) unsubComments(); 
+        }
+        
+        function attachAllListeners() {
+            detachAllListeners(); // Ensure no duplicates
+            if (!userId) return; // Don't attach if user is not ready
+            
+            // 1. Settings Listener
+            const settingsRef = doc(db, "artifacts", appId, "users", userId, "settings", "profile");
+            unsubSettings = onSnapshot(settingsRef, async (docSnap) => {
+                let settingsData;
+                if (docSnap.exists()) {
+                    // USER IS RETURNING
+                    settingsData = docSnap.data();
+                    console.log("Settings loaded:", settingsData);
+
+                    // Only show welcome back message once, not every snapshot
+                    if (!userName && settingsData.name) { // userName is global, so this only runs once
+                         setTimeout(() => {
+                            showMessage(`Welcome back, ${settingsData.name || 'friend'}!`, "success");
+                        }, 500); 
+                    }
+                    
+                } else {
+                    // USER IS NEW
+                    console.log("No settings doc, creating one.");
+                    setTimeout(() => {
+                        showMessage("Welcome to 𝕋𝕀𝕄ℝ𝔸! Let's save your first memory.", "success");
+                    }, 500); 
+
+                    // No settings yet, create them
+                    settingsData = { 
+                        isPublic: false, 
+                        name: null, 
+                        bio: null,
+                        profilePicUrl: null,
+                        profilePicPath: null,
+                        currentStreak: 0, 
+                        lastStreakDate: null 
+                    };
+                    try {
+                        await setDoc(settingsRef, settingsData);
+                    } catch (e) {
+                        console.error("Error creating settings doc:", e);
+                        return; // Stop if we can't create the doc
+                    }
+                }
+
+                // --- Apply settings to global state and UI (from loadUserSettings) ---
+                isPublic = settingsData.isPublic || false;
+                userName = settingsData.name || null;
+                userBio = settingsData.bio || null;
+                // profilePicUrl = settingsData.profilePicUrl || null; // LOCKED
+                // profilePicPath = settingsData.profilePicPath || null; // LOCKED
+                
+                updateToggleUI(isPublic, 'public-toggle');
+                document.getElementById('user-name-input').value = userName || '';
+                document.getElementById('user-bio-input').value = userBio || '';
+                document.getElementById('user-info').textContent = userName ? userName : `User: ${userId.substring(0, 8)}...`;
+                
+                // LOCKED: Profile Pic UI
+                // const headerPic = document.getElementById('header-profile-pic');
+                // const profilePreview = document.getElementById('profile-pic-preview');
+                // if (profilePicUrl) {
+                //     headerPic.src = profilePicUrl;
+                //     headerPic.classList.remove('hidden');
+                //     profilePreview.src = profilePicUrl;
+                // } else {
+                //     headerPic.classList.add('hidden');
+                //     profilePreview.src = 'https://placehold.co/96x96/E0E7FF/3730A3?text=Profile';
+                // }
+
+                // --- Streak Logic (from checkAndUpdateStreak) ---
+                const settingsLastStreakDate = settingsData.lastStreakDate; // "YYYY-MM-DD"
+                let settingsCurrentStreak = settingsData.currentStreak || 0;
+
+                if (!settingsLastStreakDate) {
+                    // No streak
+                    currentStreak = 0;
+                    lastStreakDate = null;
+                } else {
+                    const today = getYYYYMMDD(new Date());
+                    const yesterday = getYYYYMMDD(new Date(Date.now() - 86400000));
+
+                    if (settingsLastStreakDate === today) {
+                        // Streak is current
+                        currentStreak = settingsCurrentStreak;
+                        lastStreakDate = settingsLastStreakDate;
+                    } else if (settingsLastStreakDate === yesterday) {
+                        // Streak is intact, waiting for today's post
+                        currentStreak = settingsCurrentStreak;
+                        lastStreakDate = settingsLastStreakDate;
+                    } else {
+                        // Streak is broken
+                        console.log("Streak broken, resetting.");
+                        currentStreak = 0; // Set global immediately
+                        lastStreakDate = null; // Set global immediately
+                        try {
+                            // Write update to FS. Listener will re-run but globals are already correct.
+                            await updateDoc(settingsRef, { currentStreak: 0, lastStreakDate: null });
+                        } catch (e) {
+                            console.error("Error resetting streak:", e);
+                        }
+                    }
+                }
+                
+                updateStreakUI(currentStreak); // Update UI with final value
+
+            }, error => {
+                // This is where the offline error will be caught if it persists
+                console.error("Error in settings listener:", error);
+                // The user is seeing "client is offline", so let's log that.
+                if (error.code === 'unavailable' || error.message.includes('offline')) {
+                     showMessage("You are offline. Connecting...", "error");
+                }
+            });
+
+            // 2. Vault Listener (Private Memories)
+            const vaultRef = collection(db, "artifacts", appId, "users", userId, "memories");
+            const vaultQuery = query(vaultRef); // Get all, sort in JS
+            unsubVault = onSnapshot(vaultQuery, (snapshot) => {
+                let memories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // Sort in JS: Pinned first, then newest
+                memories.sort((a, b) => {
+                    if (a.isPinned && !b.isPinned) return -1;
+                    if (!a.isPinned && b.isPinned) return 1;
+                    return (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0);
+                });
+                
+                renderMemories('vault-content', memories, 'no-vault', false); // isPublicFeed = false
+            }, error => console.error("Error in vault listener:", error));
+            
+            // 3. Rewind Listener (uses same collection as vault)
+            const rewindQuery = query(collection(db, "artifacts", appId, "users", userId, "memories"));
+            unsubRewind = onSnapshot(rewindQuery, (snapshot) => {
+                const today = new Date();
+                const todayMonth = (today.getMonth() + 1).toString().padStart(2, '0');
+                const todayDate = today.getDate().toString().padStart(2, '0');
+                const todayMonthDay = `${todayMonth}-${todayDate}`;
+                
+                let memories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                let rewindMemories = memories.filter(mem => {
+                    if (!mem.timestamp || !mem.timestamp.seconds) return false;
+                    const memDate = new Date(mem.timestamp.seconds * 1000);
+                    const memYear = memDate.getFullYear();
+                    // Exclude memories from today
+                    if (memYear === today.getFullYear() && memDate.getMonth() === today.getMonth() && memDate.getDate() === today.getDate()) {
+                        return false;
+                    }
+                    return mem.monthDay === todayMonthDay;
+                });
+
+                // Sort newest first
+                rewindMemories.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+                
+                renderMemories('rewind-content', rewindMemories, 'no-rewind', false); // isPublicFeed = false
+                document.getElementById('rewind-prompt').style.display = rewindMemories.length > 0 ? 'block' : 'none';
+                
+            }, error => console.error("Error in rewind listener:", error));
+            
+            // 4. Public Feed Listener (Public, Shared Collection)
+            const feedRef = collection(db, "artifacts", appId, "public", "data", "public-feed");
+            const feedQuery = query(feedRef); // Get all, sort in JS
+            unsubFeed = onSnapshot(feedRef, (snapshot) => {
+                let memories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // Sort newest first in JS
+                memories.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+                
+                renderMemories('feed-content', memories, 'no-feed', true); // isPublicFeed = true
+            }, error => {
+                console.error("Error in public feed listener:", error);
+                document.getElementById('feed-content').innerHTML = `<p class="text-red-500 text-center">Could not load public feed. ${error.message}</p>`;
+            });
+        }
+        
+        // --- Settings ---
+        async function saveUserSetting(newIsPublic) {
+            if (!userId) return;
+            isPublic = newIsPublic;
+            const settingsRef = doc(db, "artifacts", appId, "users", userId, "settings", "profile");
+            try {
+                await setDoc(settingsRef, { isPublic: isPublic }, { merge: true });
+                updateToggleUI(isPublic, 'public-toggle');
+                showMessage(isPublic ? "Your account is now public" : "Your account is now private", "success");
+            } catch (error) {
+                console.error("Error saving user setting:", error);
+                showMessage("Could not update setting", "error");
+            }
+        }
+        
+        async function saveUserName() {
+            if (!userId) {
+                showMessage("User not signed in.", "error");
+                return;
+            }
+            const newName = document.getElementById('user-name-input').value.trim();
+            if (newName.length > 50) {
+                showMessage("Name must be 50 characters or less.", "error");
+                return;
+            }
+            
+            userName = newName.length > 0 ? newName : null; // Update global state
+            
+            const settingsRef = doc(db, "artifacts", appId, "users", userId, "settings", "profile");
+            try {
+                await setDoc(settingsRef, { name: userName }, { merge: true });
+                document.getElementById('user-info').textContent = userName ? userName : `User: ${userId.substring(0, 8)}...`;
+                showMessage("Name updated successfully!", "success");
+            } catch (error) {
+                console.error("Error saving user name:", error);
+                showMessage(`Could not save name: ${error.code}`, "error"); 
+            }
+        }
+        
+        async function saveUserBio() {
+            if (!userId) {
+                showMessage("User not signed in.", "error");
+                return;
+            }
+            const newBio = document.getElementById('user-bio-input').value.trim();
+            if (newBio.length > 150) {
+                showMessage("Bio must be 150 characters or less.", "error");
+                return;
+            }
+            
+            userBio = newBio.length > 0 ? newBio : null; // Update global state
+            
+            const settingsRef = doc(db, "artifacts", appId, "users", userId, "settings", "profile");
+            try {
+                await setDoc(settingsRef, { bio: userBio }, { merge: true });
+                showMessage("Bio updated successfully!", "success");
+            } catch (error) {
+                console.error("Error saving user bio:", error);
+                showMessage(`Could not save bio: ${error.code}`, "error"); 
+            }
+        }
+
+
+        // Generic toggle UI function
+        function updateToggleUI(isChecked, toggleId) {
+            const toggle = document.getElementById(toggleId);
+            if (toggle) {
+                toggle.setAttribute('aria-checked', isChecked);
+            }
+        }
+        
+        // --- Theme Toggling ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            
+            if (isDark) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+            updateThemeToggleUI();
+        }
+        
+        function updateThemeToggleUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const toggle = document.getElementById('theme-toggle');
+            if (toggle) {
+                toggle.setAttribute('aria-checked', isDark);
+            }
+        }
+
+
+        // --- LOCKED: Camera Logic ---
+        // async function openCamera() { ... }
+        // function closeCamera() { ... }
+        // function takePicture() { ... }
+        
+        // --- LOCKED: Video Upload Logic ---
+        // function handleVideoUpload(event) { ... }
+        
+        // --- LOCKED: Image/Screenshot Upload Logic ---
+        // function handleImageUpload(event) { ... }
+        
+        // --- LOCKED: Profile Pic Upload Logic ---
+        // function handleProfilePicUpload(event) { ... }
+        // async function saveProfilePic() { ... }
+
+
+        // --- Memory Logic ---
+        async function saveMemory() {
+            if (!userId) {
+                showMessage("User not signed in. Please wait.", "error");
+                return;
+            }
+            const memoryText = document.getElementById('memory-text').value.trim();
+            
+            // LOCKED: Check only for text
+            if (!memoryText) {
+                showMessage("Write a memory to save.", "error");
+                return;
+            }
+
+            document.getElementById('loading-overlay').style.display = 'flex';
+            
+            // LOCKED: All media variables are null
+            let imageUrl = null;
+            let imagePath = null;
+            let videoUrl = null;
+            let videoPath = null;
+            let success = false; // NEW: Flag
+
+            try {
+                console.log("Attempting to save memory...");
+                // LOCKED: All media upload logic is removed
+                // if (capturedImageData) { ... }
+                // else if (capturedImageDataFile) { ... }
+                // else if (capturedVideoData) { ... }
+
+                const timestamp = serverTimestamp();
+                const today = new Date(); // Use client-side date for monthDay
+                const todayMonth = (today.getMonth() + 1).toString().padStart(2, '0');
+                const todayDate = today.getDate().toString().padStart(2, '0');
+                const todayMonthDay = `${todayMonth}-${todayDate}`;
+                
+                // UPDATED: newMemory object (media fields are null)
+                const newMemory = {
+                    userId: userId,
+                    authorName: userName || null, 
+                    authorPic: profilePicUrl || null,
+                    text: memoryText,
+                    imageUrl: imageUrl,     // null
+                    imagePath: imagePath,   // null
+                    videoUrl: videoUrl,     // null
+                    videoPath: videoPath,   // null
+                    timestamp: timestamp,
+                    monthDay: todayMonthDay, 
+                    emotion: null,
+                    isPinned: false,
+                    pinReason: null,
+                    publicDocId: null, 
+                    likeCount: 0,       
+                    likedBy: [],        
+                    comments: [],       
+                };
+
+                // 3. Save to user's private vault
+                const privateMemoriesRef = collection(db, "artifacts", appId, "users", userId, "memories");
+                const privateDocRef = await addDoc(privateMemoriesRef, newMemory);
+                currentMemoryIdToTag = privateDocRef.id; // Save ID for tagging
+                
+                // 4. If public, save a copy to the public feed
+                if (isPublic) {
+                    const publicFeedRef = collection(db, "artifacts", appId, "public", "data", "public-feed");
+                    const publicMemoryData = {
+                        ...newMemory,
+                        originalMemoryId: privateDocRef.id // Link back to original
+                    };
+                    const publicDocRef = await addDoc(publicFeedRef, publicMemoryData);
+                    
+                    // 4b. Update private doc with public doc ID for deletion
+                    await updateDoc(privateDocRef, { publicDocId: publicDocRef.id });
+                }
+
+                // UPDATED: Reset form
+                document.getElementById('memory-text').value = '';
+                // LOCKED: No need to reset media previews
+                // document.getElementById('photo-preview').style.display = 'none';
+                // document.getElementById('video-preview').style.display = 'none';
+                // capturedImageData = null;
+                // capturedVideoData = null;
+                // capturedImageDataFile = null;
+                
+                await updateStreakOnSave(); // NEW: Update streak
+                
+                success = true; // NEW: Mark as success
+                console.log("Memory saved successfully.");
+
+            } catch (error) {
+                console.error("Error saving memory:", error);
+                showMessage(`Could not save memory: ${error.code}`, "error"); 
+            } finally {
+                // NEW: This will run no matter what
+                console.log("Save memory 'finally' block reached. Success:", success);
+                document.getElementById('loading-overlay').style.display = 'none';
+                if (success) {
+                    // 6. Show emotion modal only on success
+                    showEmotionModal();
+                }
+            }
+        }
+        
+        // --- LOCKED: Media Upload Functions ---
+        // async function uploadImage(base64Data) { ... }
+        // async function uploadImageFile(file) { ... }
+        // async function uploadVideo(file) { ... }
+        
+        function showEmotionModal() {
+            const modal = document.getElementById('emotion-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.add('modal-open');
+            });
+        }
+        
+        function hideEmotionModal() {
+            const modal = document.getElementById('emotion-modal');
+            modal.classList.remove('modal-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        async function tagMemory(emotion) {
+            if (!currentMemoryIdToTag || !userId) return;
+            
+            const memoryRef = doc(db, "artifacts", appId, "users", userId, "memories", currentMemoryIdToTag);
+            try {
+                // Update private doc
+                await updateDoc(memoryRef, { emotion: emotion });
+                
+                // Check if it has a public copy and update it too
+                const privateDocSnap = await getDoc(memoryRef);
+                const publicDocId = privateDocSnap.data()?.publicDocId;
+                if (publicDocId) {
+                    const publicDocRef = doc(db, "artifacts", appId, "public", "data", "public-feed", publicDocId);
+                    await updateDoc(publicDocRef, { emotion: emotion });
+                }
+                
+                showMessage("Memory saved!", "success");
+                finishSaving();
+            } catch (error) {
+                console.error("Error tagging memory:", error);
+                finishSaving(); // Continue anyway
+            }
+        }
+        
+        function skipTag() {
+            showMessage("Memory saved!", "success");
+            finishSaving();
+        }
+        
+        function finishSaving() {
+            hideEmotionModal();
+            currentMemoryIdToTag = null;
+            showPage(isPublic ? 'feed' : 'vault');
+        }
+
+        // --- Pin Logic (Only applies to private vault) ---
+        function showPinModal(memoryId) {
+            currentMemoryIdToPin = memoryId;
+            document.getElementById('pin-reason').value = '';
+            const modal = document.getElementById('pin-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.add('modal-open');
+            });
+        }
+
+        function cancelPin() {
+            const modal = document.getElementById('pin-modal');
+            modal.classList.remove('modal-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+            currentMemoryIdToPin = null;
+        }
+
+        async function savePin() {
+            if (!currentMemoryIdToPin || !userId) return;
+            
+            const reason = document.getElementById('pin-reason').value.trim();
+            const memoryRef = doc(db, "artifacts", appId, "users", userId, "memories", currentMemoryIdToPin);
+            
+            try {
+                await updateDoc(memoryRef, {
+                    isPinned: true,
+                    pinReason: reason
+                });
+                showMessage("Memory pinned!", "success");
+                cancelPin();
+            } catch (error) {
+                console.error("Error pinning memory:", error);
+                showMessage("Could not pin memory", "error");
+                cancelPin();
+            }
+        }
+        
+        async function unPin(memoryId) {
+            if (!memoryId || !userId) return;
+            const memoryRef = doc(db, "artifacts", appId, "users", userId, "memories", memoryId);
+            try {
+                await updateDoc(memoryRef, {
+                    isPinned: false,
+                    pinReason: null
+                });
+                showMessage("Memory un-pinned!", "success");
+            } catch (error) {
+                console.error("Error un-pinning memory:", error);
+                showMessage("Could not un-pin memory", "error");
+            }
+        }
+
+        // --- Delete Logic ---
+        function showDeleteModal(memoryId, publicDocId = null) {
+            memoryIdToDelete = memoryId;
+            publicMemoryIdToDelete = publicDocId; // Store public ID if it exists
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                modal.classList.add('modal-open');
+            });
+        }
+        
+        function cancelDelete() {
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('modal-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+            memoryIdToDelete = null;
+            publicMemoryIdToDelete = null;
+        }
+        
+        async function confirmDelete() {
+            if (!memoryIdToDelete) return;
+            
+            document.getElementById('loading-overlay').style.display = 'flex';
+            
+            if (publicMemoryIdToDelete) {
+                await deleteMemoryByPublicId(memoryIdToDelete, publicMemoryIdToDelete);
+            } else {
+                await deleteMemoryByPrivateId(memoryIdToDelete);
+            }
+            
+            document.getElementById('loading-overlay').style.display = 'none';
+            cancelDelete();
+        }
+
+        async function deleteMemoryByPrivateId(privateId) {
+            if (!privateId || !userId) return;
+            
+            const privateRef = doc(db, "artifacts", appId, "users", userId, "memories", privateId);
+            try {
+                const docSnap = await getDoc(privateRef);
+                if (docSnap.exists()) {
+                    const memory = docSnap.data();
+                    
+                    // LOCKED: No need to delete storage files
+                    // if (memory.imagePath) { ... }
+                    
+                    // 2. Delete public doc if it exists
+                    if (memory.publicDocId) {
+                        const publicRef = doc(db, "artifacts", appId, "public", "data", "public-feed", memory.publicDocId);
+                        await deleteDoc(publicRef);
+                    }
+                    
+                    // 3. Delete private doc
+                    await deleteDoc(privateRef);
+                    showMessage("Memory deleted.", "success");
+                }
+            } catch (error) {
+                console.error("Error deleting memory:", error);
+                showMessage(`Could not delete memory: ${error.code}`, "error"); 
+                document.getElementById('loading-overlay').style.display = 'none'; 
+            }
+        }
+        
+        async function deleteMemoryByPublicId(publicId, originalAuthorId) {
+             if (!publicId || !originalAuthorId || !userId) return;
+             
+             if (userId !== originalAuthorId) {
+                 showMessage("You can only delete your own memories.", "error");
+                 return;
+             }
+             
+             const publicRef = doc(db, "artifacts", appId, "public", "data", "public-feed", publicId);
+             try {
+                const publicDocSnap = await getDoc(publicRef);
+                if(publicDocSnap.exists()) {
+                    const memory = publicDocSnap.data();
+                    
+                    // LOCKED: No need to delete storage files
+                    // if (memory.imagePath) { ... }
+                    
+                    // 2. Delete *private* doc if it exists
+                    if (memory.originalMemoryId) {
+                        const privateRef = doc(db, "artifacts", appId, "users", userId, "memories", memory.originalMemoryId);
+                        await deleteDoc(privateRef);
+                    }
+                    
+                    // 3. Delete public doc
+                    await deleteDoc(publicRef);
+                    showMessage("Memory deleted.", "success");
+                }
+             } catch (error) {
+                 console.error("Error deleting memory:", error);
+                 showMessage(`Could not delete memory: ${error.code}`, "error"); 
+                 document.getElementById('loading-overlay').style.display = 'none'; 
+             }
+        }
+        
+        // LOCKED: Not currently used, but harmless to keep
+        async function deleteStorageFile(filePath) {
+            try {
+                const fileRef = ref(storage, filePath);
+                await deleteObject(fileRef);
+            } catch (storageError) {
+                // Log error but don't block firestore delete
+                console.warn("Could not delete file, it might not exist:", storageError);
+            }
+        }
+        
+        // --- Likes & Comments Logic ---
+        
+        async function toggleLike(memoryId) {
+            if (!memoryId || !userId) return;
+            
+            const publicRef = doc(db, "artifacts", appId, "public", "data", "public-feed", memoryId);
+            
+            try {
+                const docSnap = await getDoc(publicRef);
+                if (!docSnap.exists()) return;
+
+                const likedByArray = docSnap.data().likedBy || [];
+                let newLikedByArray;
+                let newLikeCount;
+                
+                if (likedByArray.includes(userId)) {
+                    // User is "unliking"
+                    newLikeCount = increment(-1);
+                    newLikedByArray = arrayRemove(userId);
+                } else {
+                    // User is "liking"
+                    newLikeCount = increment(1);
+                    newLikedByArray = arrayUnion(userId);
+                }
+                
+                await updateDoc(publicRef, {
+                    likedBy: newLikedByArray,
+                    likeCount: newLikeCount
+                });
+
+            } catch (error) {
+                console.error("Error toggling like:", error);
+                showMessage(`Could not update like: ${error.code}`, "error"); 
+            }
+        }
+        
+        function showCommentsModal(memoryId) {
+            if (unsubComments) unsubComments(); // Unsubscribe from old listener
+            
+            currentMemoryIdToComment = memoryId;
+            const modal = document.getElementById('comments-modal');
+            const commentsList = document.getElementById('comments-list');
+            const noComments = document.getElementById('no-comments');
+            
+            commentsList.innerHTML = ''; // Clear old comments
+            noComments.style.display = 'block';
+            
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => modal.classList.add('modal-open'));
+            
+            // Listen for real-time comments on this specific post
+            const publicRef = doc(db, "artifacts", appId, "public", "data", "public-feed", memoryId);
+            unsubComments = onSnapshot(publicRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const commentsArray = docSnap.data().comments || [];
+                    commentsArray.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)); // Oldest first
+                    
+                    if (commentsArray.length === 0) {
+                        commentsList.innerHTML = '';
+                        noComments.style.display = 'block';
+                    } else {
+                        noComments.style.display = 'none';
+                        commentsList.innerHTML = commentsArray.map(comment => {
+                            const date = new Date(comment.timestamp);
+                            
+                            // NEW: Add author pic with placeholder
+                            // LOCKED: Author pic is disabled, so we use placeholder
+                            const authorPic = `<div class="w-6 h-6 rounded-full bg-gray-300 dark:bg-gray-600 mr-2 flex-shrink-0"></div>`;
+                            // const authorPic = comment.authorPic 
+                            //     ? `<img src="${comment.authorPic}" class="w-6 h-6 rounded-full mr-2 object-cover">` 
+                            //     : `<div class="w-6 h-6 rounded-full bg-gray-300 dark:bg-gray-600 mr-2 flex-shrink-0"></div>`;
+                            
+                            return `
+                                <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                                    <div class="flex items-center mb-1">
+                                        ${authorPic}
+                                        <p class="font-semibold text-sm text-blue-600 dark:text-blue-400">${comment.userName || `User: ${comment.userId.substring(0,6)}...`}</p>
+                                    </div>
+                                    <p class="text-gray-700 dark:text-gray-200 text-sm ml-8">${comment.text}</p>
+                                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1 text-right">${date.toLocaleTimeString()}</p>
+
+                                </div>
+                            `;
+                        }).join('');
+                        // Scroll to bottom
+                        commentsList.scrollTop = commentsList.scrollHeight;
+                    }
+                }
+            });
+        }
+        
+        function hideCommentsModal() {
+            if (unsubComments) unsubComments(); // Stop listening
+            unsubComments = null;
+            currentMemoryIdToComment = null;
+            
+            const modal = document.getElementById('comments-modal');
+            modal.classList.remove('modal-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+        
+        async function postComment() {
+            if (!currentMemoryIdToComment || !userId) return;
+            
+            const input = document.getElementById('comment-input');
+            const commentText = input.value.trim();
+            
+            if (commentText.length === 0) {
+                showMessage("Comment can't be empty", "error");
+                return;
+            }
+            
+            const newComment = {
+                commentId: crypto.randomUUID(),
+                userId: userId,
+                userName: userName || null,
+                authorPic: profilePicUrl || null, // LOCKED: This will be null
+                text: commentText,
+                timestamp: new Date().toISOString()
+            };
+            
+            const publicRef = doc(db, "artifacts", appId, "public", "data", "public-feed", currentMemoryIdToComment);
+            
+            try {
+                await updateDoc(publicRef, {
+                    comments: arrayUnion(newComment),
+                    commentCount: increment(1) // Keep a count
+                });
+                input.value = ''; // Clear input on success
+            } catch (error) {
+                console.error("Error posting comment:", error);
+                showMessage(`Could not post comment: ${error.code}`, "error"); 
+            }
+        }
+        
+        // --- Streak Logic ---
+        
+        /**
+         * Updates streak count when a new memory is saved.
+         */
+        async function updateStreakOnSave() {
+            if (!userId) return;
+
+            const settingsRef = doc(db, "artifacts", appId, "users", userId, "settings", "profile");
+            
+            try {
+                const today = getYYYYMMDD(new Date());
+                const yesterday = getYYYYMMDD(new Date(Date.now() - 86400000));
+
+                // Use global state updated by onSnapshot
+                let newStreakCount = currentStreak;
+
+                if (lastStreakDate === today) {
+                    // Already posted today, do nothing
+                    console.log("Streak already updated today.");
+                    return;
+                } else if (lastStreakDate === yesterday) {
+                    // Continuing streak
+                    newStreakCount++;
+                    console.log("Continuing streak:", newStreakCount);
+                } else {
+                    // New or broken streak
+                    newStreakCount = 1;
+                    console.log("New streak:", newStreakCount);
+                }
+
+                // Save new streak data
+                 await setDoc(settingsRef, {
+                    currentStreak: newStreakCount,
+                    lastStreakDate: today
+                }, { merge: true });
+                
+            } catch (error) {
+                console.error("Error updating streak on save:", error);
+                // Don't show error to user, just log it
+            }
+        }
+
+        /**
+         * Updates the streak display in the header.
+         * @param {number} streakCount - The current streak count.
+         */
+        function updateStreakUI(streakCount) {
+            const streakDisplay = document.getElementById('streak-display');
+            const streakCountEl = document.getElementById('streak-count');
+            
+            if (streakCount > 0) {
+                streakCountEl.textContent = streakCount;
+                // Use 'flex' instead of 'block' to match the flex container
+                streakDisplay.style.display = 'flex'; 
+            } else {
+                streakDisplay.style.display = 'none';
+            }
+        }
+
+
+        // --- UI Rendering ---
+        function renderMemories(containerId, memories, noMemoriesId, isPublicFeed = false) {
+            const container = document.getElementById(containerId);
+            const noMemoriesEl = document.getElementById(noMemoriesId);
+            
+            // --- NEW: Safety Check ---
+            if (!container || !noMemoriesEl) {
+                console.warn(`renderMemories: Could not find element '${containerId}' or '${noMemoriesId}'. Skipping render.`);
+                return; 
+            }
+            
+            if (memories.length === 0) {
+                container.innerHTML = '';
+                noMemoriesEl.style.display = 'block';
+                return;
+            }
+            
+            noMemoriesEl.style.display = 'none';
+            container.innerHTML = memories.map(memory => {
+                const isOwner = memory.userId === userId;
+                const memoryDate = memory.timestamp?.seconds ? new Date(memory.timestamp.seconds * 1000) : new Date();
+                
+                const emotionTag = memory.emotion ? `<span class="text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">${memory.emotion}</span>` : '';
+                const pinBadge = memory.isPinned && !isPublicFeed ? `<span class="text-xs font-medium bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300 px-2 py-0.5 rounded-full">Pinned</span>` : '';
+                
+                // UPDATED: Author display with profile pic
+                const authorDisplay = memory.authorName ? memory.authorName : `User: ${memory.userId.substring(0, 8)}...`;
+                
+                // LOCKED: Author pic is disabled, so we use placeholder
+                const authorPic = `<div class="w-5 h-5 rounded-full bg-gray-300 dark:bg-gray-600 mr-2 flex-shrink-0"></div>`;
+                // const authorPic = memory.authorPic 
+                //     ? `<img src="${memory.authorPic}" class="w-5 h-5 rounded-full mr-2 object-cover">`
+                //     : `<div class="w-5 h-5 rounded-full bg-gray-300 dark:bg-gray-600 mr-2 flex-shrink-0"></div>`;
+                
+                const authorId = isPublicFeed ? `<div class="flex items-center text-xs text-gray-500 dark:text-gray-500 mt-2">
+                                                    ${authorPic}
+                                                    <span>By: ${authorDisplay}</span>
+                                                </div>` : '';
+                
+                // Pin buttons
+                const pinButton = isOwner && !isPublicFeed ? 
+                    (memory.isPinned 
+                        ? `<button class="unpin-btn" data-id="${memory.id}" title="Un-pin">
+                                <svg class="w-5 h-5 text-yellow-500 dark:text-yellow-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10.707 3.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L10 5.414l5.293 5.293a1 1 0 001.414-1.414l-7-7z" clip-rule="evenodd"></path><path fill-rule="evenodd" d="M10 18a1 1 0 001-1v-8a1 1 0 10-2 0v8a1 1 0 001 1z" clip-rule="evenodd"></path></svg>
+                             </button>`
+                        : `<button class="pin-btn" data-id="${memory.id}" title="Pin">
+                                <svg class="w-5 h-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                             </button>`
+                    ) : '';
+                
+                const deleteData = isPublicFeed ? `data-id="${memory.id}" data-public-id="${memory.userId}"` : `data-id="${memory.id}"`;
+                
+                const deleteButton = isOwner ? `
+                    <button class="delete-btn" ${deleteData} title="Delete">
+                        <svg class="w-5 h-5 text-gray-400 dark:text-gray-500 hover:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>` : '';
+
+                // LOCKED: Media element is always empty
+                const mediaElement = '';
+                // const mediaElement = memory.videoUrl ? 
+                //     `<video src="${memory.videoUrl}" class="w-full h-48 object-cover bg-black" controls playsinline></video>` :
+                //     (memory.imageUrl ? 
+                //         `<img src="${memory.imageUrl}" alt="Memory" class="w-full h-48 object-cover">` : 
+                //         '');
+                
+                // NEW: Like/Comment buttons for public feed
+                let publicFeedActions = '';
+                if (isPublicFeed) {
+                    const hasLiked = memory.likedBy && memory.likedBy.includes(userId);
+                const likeCount = memory.likeCount || 0;
+                const commentCount = memory.commentCount || 0;
+                
+                publicFeedActions = `
+                    <div class="flex items-center gap-4">
+                        <button class="like-btn action-btn flex items-center gap-1 text-gray-500 dark:text-gray-400 ${hasLiked ? 'liked' : ''}" data-id="${memory.id}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.5l1.318-1.182a4.5 4.5 0 116.364 6.364L12 19.5l-7.682-7.682a4.5 4.5 0 010-6.364z"></path></svg>
+                            <span>${likeCount}</span>
+                        </button>
+                        <button class="comment-btn action-btn flex items-center gap-1 text-gray-500 dark:text-gray-400" data-id="${memory.id}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <span>${commentCount}</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="memory-card bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
+                    ${mediaElement}
+                    <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-gray-500 dark:text-gray-400">${formatDate(memoryDate)}</span>
+                                <div class="flex items-center gap-2">
+                                    ${pinBadge}
+                                    ${emotionTag}
+                                </div>
+                            </div>
+                            <p class="text-gray-700 dark:text-gray-200 whitespace-pre-wrap">${memory.text || '...'}</p>
+                            ${authorId}
+                            <div class="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+                                ${publicFeedActions}
+                                <div class="flex items-center gap-3">
+                                    ${pinButton}
+                                    ${deleteButton}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Apply staggered animation delay
+            container.querySelectorAll('.memory-card').forEach((card, index) => {
+                card.style.animationDelay = `${index * 100}ms`;
+            });
+
+            // Re-attach listeners for new buttons
+            container.querySelectorAll('.delete-btn').forEach(btn => {
+                if (isPublicFeed) {
+                    btn.addEventListener('click', () => showDeleteModal(btn.dataset.id, btn.dataset.publicId));
+                } else {
+                    btn.addEventListener('click', () => showDeleteModal(btn.dataset.id));
+                }
+            });
+            container.querySelectorAll('.pin-btn').forEach(btn => {
+                btn.addEventListener('click', () => showPinModal(btn.dataset.id));
+            });
+            container.querySelectorAll('.unpin-btn').forEach(btn => {
+                btn.addEventListener('click', () => unPin(btn.dataset.id));
+            });
+            // NEW: Listeners for like/comment
+            container.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', () => toggleLike(btn.dataset.id));
+            });
+            container.querySelectorAll('.comment-btn').forEach(btn => {
+                btn.addEventListener('click', () => showCommentsModal(btn.dataset.id));
+            });
+        }
+
+        // --- Utility Functions ---
+        function showMessage(message, type = "success") {
+            const modal = document.getElementById('message-modal');
+            const text = document.getElementById('message-text');
+            
+            text.textContent = message;
+            modal.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 text-white text-sm py-2 px-4 rounded-lg shadow-lg z-50'; // Reset
+            
+            if (type === "error") {
+                modal.classList.add("bg-red-600");
+            } else {
+                modal.classList.add("bg-gray-900", "dark:bg-gray-800", "dark:border", "dark:border-gray-700");
+            }
+
+            modal.style.display = 'block';
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 3000);
+        }
+
+        function formatDate(date) {
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        }
+        
+        /**
+         * Returns a date string in YYYY-MM-DD format for a given Date object.
+         * @param {Date} date - The date object to format.
+         */
+        function getYYYYMMDD(date) {
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+    </script>
+</body>
+</html>
+
